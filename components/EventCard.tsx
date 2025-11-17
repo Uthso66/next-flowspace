@@ -1,5 +1,8 @@
+"use client"
 import Link from "next/link";
 import Image from "next/image";
+import { MapPin, Calendar, Clock } from "lucide-react";
+
 interface Props {
     title: string;
     image: string;
@@ -8,29 +11,58 @@ interface Props {
     date: string;
     time: string;
 }
-export default function EventCard({title, image, slug, location, date, time}: Props) {
+
+export default function EventCard({ title, image, slug, location, date, time }: Props) {
+    const formattedDate = new Date(date).toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+    });
+
     return (
-        <Link href={`/events/${slug}`} id="event-card">
-            <Image src={image} alt={title} width={410} height={300} className="poster" />
-            <div className="flex flex-row gap-2">
-                <Image src="/icons/pin.svg" alt="location" width={14} height={14} />
-                <p>{location}</p>
+        <Link
+            href={`/events/${slug}`}
+            className="block bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden group"
+        >
+            {/* Image */}
+            <div className="relative w-full h-48 bg-gray-200 overflow-hidden">
+                <Image
+                    src={image}
+                    alt={title}
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-300"
+                    onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.src = '/images/event-placeholder.jpg';
+                    }}
+                />
             </div>
-            <p className="title">{title}</p>
 
-            <div className="datetime">
-                <div>
-                    <Image src="/icons/calender.svg" alt="date" width={14} height={14} />
-                    <p>{date}</p>
+            <div className="p-4">
+                {/* Location */}
+                <div className="flex items-center gap-2 text-gray-600 text-sm mb-2">
+                    <MapPin size={16} className="flex-shrink-0" />
+                    <span className="truncate">{location}</span>
                 </div>
-            </div>
 
-            <div className="datetime">
-                <div>
-                    <Image src="/icons/clock.svg" alt="time" width={14} height={14} />
-                    <p>{time}</p>
+                {/* Title */}
+                <h3 className="font-semibold text-lg mb-3 line-clamp-2 group-hover:text-blue-600 transition-colors">
+                    {title}
+                </h3>
+
+                {/* Date and Time */}
+                <div className="space-y-2 text-sm text-gray-600">
+                    <div className="flex items-center gap-2">
+                        <Calendar size={16} className="flex-shrink-0" />
+                        <span>{formattedDate}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Clock size={16} className="flex-shrink-0" />
+                        <span>{time}</span>
+                    </div>
                 </div>
             </div>
         </Link>
-    )
+    );
 }
